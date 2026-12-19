@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe</title>
+<link rel="stylesheet" href="syncd-ui.css">
+</head>
+<body class="game">
+<main class="app">
+  <header class="topbar"><div class="brand"><span class="brand-mark">✕</span>Tic-Tac-Toe</div><div class="meta" id="meta"></div></header>
+  <div class="seats" id="seats"></div>
+  <div class="status" id="status">Loading…</div>
+  <div class="board board-tiles is-roomy" id="board" style="--cols: 3; --rows: 3; --chrome: 170px"></div>
+</main>
+<script src="syncd-game.js"></script>
+<script src="table.js"></script>
+<script>
+var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+var cells, turn, res, win;
+Table.start({
+  names: ['X', 'O'], tones: ['red', 'blue'],
+  reset: function () { cells = new Array(9).fill(null); turn = 0; res = null; win = []; },
+  turn: function () { return turn; },
+  result: function () { return res; },
+  play: function (seat, i) {
+    if (i !== (i | 0) || i < 0 || i > 8 || cells[i] !== null) return false;
+    cells[i] = seat;
+    var l = LINES.filter(function (l) { return l.every(function (k) { return cells[k] === seat; }); })[0];
+    if (l) { win = l; res = { winner: seat }; }
+    else if (cells.every(function (x) { return x !== null; })) res = { draw: true };
+    else turn = 1 - turn;
+    return true;
+  },
+  draw: function (ctx) {
+    var b = document.getElementById('board');
+    b.innerHTML = '';
+    cells.forEach(function (p, i) {
+      var e = document.createElement('button');
+      e.className = 'cell' + (win.indexOf(i) >= 0 ? ' is-win' : '');
+      e.setAttribute('aria-label', 'square ' + (i + 1));
+      if (p !== null) {
+        var m = document.createElement('span');
+        m.className = 'glyph is-bold ' + (p === 0 ? 'tone-red' : 'tone-blue');
+        m.textContent = p === 0 ? 'X' : 'O';
+        e.appendChild(m);
+      } else if (ctx.canMove) { e.classList.add('is-playable'); e.onclick = function () { ctx.send(i); }; }
+      b.appendChild(e);
+    });
+  },
+});
+</script>
+</body>
+</html>
