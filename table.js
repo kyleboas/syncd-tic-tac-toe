@@ -17,7 +17,7 @@
 // screen shows the same game, and moves that break the rules are ignored by every copy the same way.
 // Opened on its own (not in a Syncd room) one person plays both sides.
 (function () {
-  var g, me = null, inRoom = false, members = [], seats = [], round = 0;
+  var g, me = null, inRoom = false, members = [], seats = [], round = 0, fixed = false;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function over() { return g.result(); }
   function mySeat() {
@@ -30,6 +30,8 @@
   function onEvent(ev) {
     if (ev.type === 'seat') {
       if (ev.seat >= 0 && ev.seat < g.names.length) seats[ev.seat] = ev.id ? { id: ev.id, name: ev.name } : null;
+      // fixed: a tournament match or a side game, where the players are set and nobody can sit, leave or swap.
+      fixed = !!ev.fixed;
     } else if (ev.type === 'move') {
       var d = ev.data || {};
       if (d.rematch) {
@@ -38,7 +40,8 @@
         var ok = false;
         try { ok = g.play(g.turn(), d.m); } catch (e) { ok = false; }
         var r = ok && over();
-        if (r) Syncd.say('end' + round, r.draw ? 'It\'s a draw!' : name(r.winner) + ' wins!');
+        // Syncd says the result in chat, counts it on the leaderboard and moves a tournament on.
+        if (r) Syncd.win('end' + round, r.draw ? null : r.winner);
       }
     }
     draw();
@@ -49,24 +52,31 @@
     var bar = document.getElementById('seats');
     bar.innerHTML = '';
     g.names.forEach(function (n, i) {
-      var s = el('div', 'seat' + (!r && t === i ? ' is-turn' : ''));
-      s.appendChild(el('span', 'dot tone-' + g.tones[i]));
-      var who = seats[i], w = el('span', 'who', n + ' · ');
-      w.appendChild(el('b', '', !inRoom ? 'You' : who ? who.name + (who.id === me.id ? ' (you)' : here(who) ? '' : ' (away)') : 'Empty'));
-      s.appendChild(w);
-      if (inRoom && mine < 0 && (!who || !here(who))) {
-        var b = el('button', 'primary small', 'Play ' + n);
-        b.onclick = function () { Syncd.sit(g.names.length); };
-        s.appendChild(b);
+      var who = seats[i];
+      // An open seat is one small button; a taken one shows who sits there.
+      if (inRoom && !fixed && mine < 0 && (!who || !here(who))) {
+        var b = el('button', 'seat is-open');
+        b.appendChild(el('span', 'dot tone-' + g.tones[i]));
+        b.appendChild(document.createTextNode('Play ' + n));
+        b.onclick = function () { Syncd.sit(g.names.length, { seat: i }); };
+        bar.appendChild(b);
+        return;
       }
-      if (inRoom && mine === i) {
-        var l = el('button', 'small', 'Leave');
+      // A taken seat is just its colour and who sits there; your own has a small x to leave.
+      var s = el('div', 'seat' + (!r && t === i && (who || !inRoom) ? ' is-turn' : ''));
+      s.title = n;
+      s.appendChild(el('span', 'dot tone-' + g.tones[i]));
+      s.appendChild(el('span', 'who' + (inRoom && !who ? ' is-empty' : ''),
+        !inRoom ? n : !who ? 'Open' : who.id === me.id ? 'You' : who.name + (here(who) ? '' : ' (away)')));
+      if (inRoom && !fixed && mine === i) {
+        var l = el('button', 'leave', '\u00d7');
+        l.title = 'Leave seat'; l.setAttribute('aria-label', 'Leave seat');
         l.onclick = function () { Syncd.stand(); };
         s.appendChild(l);
       }
       bar.appendChild(s);
     });
-    if (r && (!inRoom || mine >= 0)) {
+    if (r && !fixed && (!inRoom || mine >= 0)) {
       var again = el('button', 'primary small', 'Play again');
       again.onclick = function () { Syncd.move({ rematch: true }); };
       bar.appendChild(again);
@@ -77,7 +87,7 @@
     status.textContent =
       r ? (r.draw ? 'It\'s a draw!' : name(r.winner) + ' wins!') :
       !inRoom ? g.names[t] + ' to move' + (note ? '. ' + note : '') :
-      !full ? 'Waiting for ' + g.names.length + ' players. Everyone else can watch.' :
+      !full ? (mine >= 0 ? 'Waiting for someone to join' : 'Pick a side to play, or watch') :
       canMove ? 'Your move' + (note ? '. ' + note : '') :
       name(t) + ' to move' + (note ? '. ' + note : '') + (mine < 0 ? '. You’re watching.' : '');
     g.draw({ mine: mine, canMove: canMove, inRoom: inRoom, flip: inRoom && mine === 1,

@@ -13,12 +13,16 @@
 //                                             `choice` in that vote (trivia: the right answer)
 //   Syncd.score(points)   this player's best score, for games where everyone plays their own copy
 //   Seats, for games where some people play and the rest watch (chess, checkers):
-//   Syncd.sit(seats)   take a free seat (seats: how many the game has, e.g. 2). Everyone gets
-//                      { type: 'seat', seat, id, name } (id null: the seat is free again)
+//   Syncd.sit(seats, { teams, seat })   take a seat (seats: how many the game has, e.g. 2; seat: a
+//                      particular one; teams: 2 for 2v2, seat i is on team i % teams). Everyone gets
+//                      { type: 'seat', seat, id, name, team, fixed } (id null: free again; fixed: a
+//                      tournament match, nobody can leave or swap)
 //   Syncd.stand()      give up your seat
 //   Syncd.move(data)   only someone in a seat can move. Everyone gets { type: 'move', seat, data } in the
 //                      same order; your game decides whose turn it is and ignores moves that aren't allowed.
 //                      Alone (no Syncd around), moves come back with seat: null (one person plays every side).
+//   Syncd.win(id, seat)  the game is over: seat (or its team) won, null for a draw. Every copy calls it with
+//                      the same id; it goes in the chat, on the leaderboard, and moves a tournament on.
 (function () {
   var h = {}, inRoom = false, started = false, solo = null;
   function send(m) { window.parent.postMessage(m, '*'); }
@@ -60,7 +64,8 @@
     say: function (id, text) { if (inRoom) send({ syncd: 'say', id: id, text: text }); },
     award: function (id, pollId, choice, points) { if (inRoom) send({ syncd: 'award', id: id, poll: pollId, choice: choice, points: points }); },
     score: function (points) { if (inRoom) send({ syncd: 'score', points: points }); },
-    sit: function (seats) { if (inRoom) send({ syncd: 'sit', seats: seats }); },
+    sit: function (seats, opt) { opt = opt || {}; if (inRoom) send({ syncd: 'sit', seats: seats, teams: opt.teams, seat: opt.seat }); },
+    win: function (id, seat) { if (inRoom) send({ syncd: 'win', id: id, seat: seat == null ? null : seat }); },
     stand: function () { if (inRoom) send({ syncd: 'stand' }); },
     move: function (data) {
       if (inRoom) send({ syncd: 'move', data: data });

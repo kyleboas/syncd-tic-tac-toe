@@ -195,21 +195,28 @@ body.game::before { content: ''; position: fixed; inset: 0; pointer-events: none
 .app.app-narrow > * { width: 100%; }
 .spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
 
-/* ---------- game top bar: brand on the left, a small note on the right ---------- */
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
-.topbar .brand { gap: 10px; font-size: 15px; letter-spacing: -.01em; }
-.brand-mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; line-height: 1;
-  background: linear-gradient(150deg, #3b9dff, var(--blue)); color: #fff; box-shadow: 0 4px 14px rgba(10, 132, 255, .35); }
-.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* ---------- game top bar: the name (and a short note) on the left, the seats on the right; wraps when narrow ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; width: 100%; }
+.topbar .brand { gap: 8px; min-width: 0; font-size: 15px; letter-spacing: -.01em; align-items: baseline; white-space: nowrap; }
+.topbar .seats { flex: 1 1 auto; justify-content: flex-end; flex-wrap: nowrap; min-width: 0; }
+.meta { color: var(--muted); font-size: 13px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 
 /* ---------- seats: who plays which side (built by table.js) ---------- */
-.seats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.seat { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; min-height: 36px; border-radius: 980px;
-  background: var(--panel); border: 1px solid var(--line); font-size: 14px; transition: border-color .2s, box-shadow .2s; }
-.seat:not(:has(button)) { padding-right: 14px; }
+.seats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.seat { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 980px; min-width: 0;
+  background: var(--panel); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; transition: border-color .2s, box-shadow .2s, background .2s; }
 .seat.is-turn { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, .18); }
-.seat .who { color: var(--muted); } .seat .who b { color: var(--text); font-weight: 600; }
+.seat .who { color: var(--text); font-weight: 600; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+.seat .who.is-empty { color: var(--muted); font-weight: 400; }
+.seat .dot { width: 10px; height: 10px; }
+button.seat.is-open { color: var(--text); font-weight: 500; cursor: pointer; }
+button.seat.is-open:hover { background: rgba(10, 132, 255, .14); border-color: var(--blue); }
+.seat button.leave { width: 18px; height: 18px; margin-right: -5px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .08); border: 0; color: var(--muted); font-size: 14px; line-height: 1; }
+.seat button.leave:hover { color: var(--text); background: rgba(255, 255, 255, .16); }
 .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--tone, var(--muted)); box-shadow: 0 0 0 1.5px var(--rim, transparent); }
+/* phone-width frames: keep both seats on one line */
+@media (max-width: 520px) { .seats { flex-wrap: nowrap; } }
 
 /* ---------- status line ---------- */
 .status { min-height: 1.45em; font-size: 15px; font-weight: 500; color: var(--text); text-align: center; }
@@ -262,6 +269,13 @@ button.option { width: 100%; justify-content: flex-start; cursor: pointer; } but
   aspect-ratio: var(--cols) / var(--rows); width: min(94vw, calc((100vh - var(--chrome, 150px)) * var(--cols) / var(--rows)), 760px); }
 /* checker: alternating squares (chess, checkers). Cells get .sq-light or .sq-dark. */
 .board-checker { border-radius: 10px; overflow: hidden; box-shadow: var(--shadow), 0 0 0 1px var(--line-soft); }
+/* .is-wood: the classic brown board with green move marks (the Lichess look), for chess */
+.board-checker.is-wood { --sq-light: #f0d9b5; --sq-dark: #b58863; border-radius: 4px; }
+.board-checker.is-wood > .cell.is-last::before { background: rgba(155, 199, 0, .41); }
+.board-checker.is-wood > .cell.is-selected::before { background: rgba(20, 85, 30, .5); box-shadow: none; }
+.board-checker.is-wood > .cell.is-playable:hover::before { background: rgba(20, 85, 30, .3); }
+.board-checker.is-wood > .cell.is-target::after { inset: 38%; background: rgba(20, 85, 30, .5); }
+.board-checker.is-wood > .cell.is-target:has(.glyph)::after { inset: 0; border-radius: 0; background: radial-gradient(transparent 0 79%, rgba(20, 85, 30, .3) 80%); box-shadow: none; }
 /* tiles: separate rounded tiles (tic-tac-toe, reversi) */
 .board-tiles { gap: clamp(3px, .8vmin, 8px); padding: clamp(3px, .8vmin, 8px); border-radius: var(--radius-lg); background: var(--panel); border: 1px solid var(--line-soft); box-shadow: var(--shadow); }
 .board-tiles > .cell { border-radius: clamp(4px, 1.2vmin, 12px); background: var(--raised); }
@@ -344,6 +358,9 @@ button.option { width: 100%; justify-content: flex-start; cursor: pointer; } but
 /* chess pieces: filled glyphs in the side's tone with an outline in the other */
 .glyph.is-piece { -webkit-text-stroke: max(.6px, 1.4cqmin) var(--rim); }
 .glyph.is-piece.tone-light { -webkit-text-stroke-color: #1c1c1e; } .glyph.is-piece.tone-dark { -webkit-text-stroke-color: rgba(255, 255, 255, .55); }
+/* pieces drawn as pictures (an <img> inside .glyph.is-art), e.g. the chess set */
+.glyph.is-art > img { width: 90%; height: 90%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 1.2cqmin 1.6cqmin rgba(0, 0, 0, .35)); }
 @keyframes ui-pop { from { transform: scale(.6); opacity: 0; } }
 
 /* ---------- letters (word games) ---------- */
