@@ -775,3 +775,24 @@ html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
 .in { animation: ui-rise .4s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes ui-rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Phone-width frames: a slimmer top bar and status line, so the board gets the room. */
+@media (max-width: 520px) {
+  .app { gap: 6px; padding: 6px 8px; }
+  .topbar .brand, .skinned .topbar .brand:has(.meta) { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; }
+  .topbar .meta:empty { display: none; }
+  .topbar { flex-wrap: nowrap; gap: 8px; }
+  .topbar .brand { flex: 0 1 auto; overflow: hidden; }
+  .topbar .seats { flex: 0 1 auto; }
+  .topbar .seat { padding: 0 8px; }
+  .topbar .seat { height: 24px; font-size: 12px; }
+  .status { min-height: 0; font-size: 13px; line-height: 1.3; }
+  html:not([data-bg="plain"]) body.game .topbar { padding: 4px 6px 4px 12px; border-radius: 14px; }
+  html:is(:not([data-bg]), [data-bg="snow"]) body.game .topbar { padding-left: 18px; }
+  html:not([data-bg="plain"]) body.game .status { padding: 3px 12px; }
+  html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
+    max-width: min(100%, (100vh - var(--chrome, 150px) - 12px) * var(--cols, 1) / var(--rows, 1));
+  }
+}
+/* A frame taller than wide (a phone, or full screen): start at the top, not with a gap above the game. */
+@media (orientation: portrait) { .app { justify-content: flex-start; } }
