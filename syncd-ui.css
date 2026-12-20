@@ -790,8 +790,11 @@ html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
   html:not([data-bg="plain"]) body.game .topbar { padding: 4px 6px 4px 12px; border-radius: 14px; }
   html:is(:not([data-bg]), [data-bg="snow"]) body.game .topbar { padding-left: 18px; }
   html:not([data-bg="plain"]) body.game .status { padding: 3px 12px; }
-  html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
-    max-width: min(100%, (100vh - var(--chrome, 150px) - 12px) * var(--cols, 1) / var(--rows, 1));
+  /* The board runs edge to edge (past the page's side padding). --chrome is sized for the roomier desktop
+     bar, so 40px of it comes back here, where the bar and status are slimmer. */
+  html body.game .app > :is(.board, .board-svg), html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
+    width: min(100vw, (100vh - var(--chrome, 150px) + 40px) * var(--cols, 1) / var(--rows, 1));
+    max-width: none; margin-inline: -8px;
   }
 }
 /* A frame taller than wide (a phone, or full screen): start at the top, not with a gap above the game. */
