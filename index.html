@@ -6,18 +6,20 @@
 <title>Tic-Tac-Toe</title>
 <link rel="stylesheet" href="syncd-ui.css">
 </head>
-<body class="game">
+<body class="game skinned skin-tic-tac-toe">
 <main class="app">
   <header class="topbar"><div class="brand">Tic-Tac-Toe<span class="meta" id="meta"></span></div><div class="seats" id="seats"></div></header>
   <div class="status" id="status">Loading…</div>
   <div class="board board-tiles is-roomy" id="board" style="--cols: 3; --rows: 3; --chrome: 112px"></div>
 </main>
 <script src="syncd-game.js"></script>
+<script src="motion.js"></script>
 <script src="table.js"></script>
 <script>
 var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 var cells, turn, res, win;
 Table.start({
+  motion: true, // pieces slide, pop in and fade (motion.js), confetti on a win
   names: ['X', 'O'], tones: ['red', 'blue'],
   reset: function () { cells = new Array(9).fill(null); turn = 0; res = null; win = []; },
   turn: function () { return turn; },
@@ -33,7 +35,8 @@ Table.start({
   },
   draw: function (ctx) {
     var b = document.getElementById('board');
-    b.innerHTML = '';
+    b.innerHTML = '<svg class="chalk-grid" viewBox="0 0 300 300" aria-hidden="true">' +
+      '<path d="M98 6Q104 148 99 294 M202 7Q196 133 201 292 M7 102Q161 97 294 101 M6 198Q136 204 292 199"/></svg>';
     cells.forEach(function (p, i) {
       var e = document.createElement('button');
       e.className = 'cell' + (win.indexOf(i) >= 0 ? ' is-win' : '');
@@ -42,11 +45,27 @@ Table.start({
         var m = document.createElement('span');
         m.className = 'glyph is-bold ' + (p === 0 ? 'tone-red' : 'tone-blue');
         m.textContent = p === 0 ? 'X' : 'O';
+        var strokes = p === 0 ? 'M20 17Q44 47 82 81 M78 16Q51 45 17 83' : 'M60 16C11 2 0 82 46 85C94 88 97 18 53 15';
+        m.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + strokes + '"/></svg>');
         e.appendChild(m);
       } else if (ctx.canMove) { e.classList.add('is-playable'); e.onclick = function () { ctx.send(i); }; }
       b.appendChild(e);
     });
   },
+});
+</script>
+<script src="help.js"></script>
+<script>
+Help.start({
+  id: 'tic-tac-toe',
+  title: 'Tic-Tac-Toe',
+  steps: [
+    { text: 'X goes first. Take turns tapping an empty square.', play: [4, 0, 2, 6] },
+    { text: 'Get 3 in a row to win. Across, up and down, or corner to corner all count.', play: [0, 3, 1, 4, 2] },
+    { text: 'Now you try. You’re X. Tap the square that finishes your row.', setup: [0, 3, 1, 4], try: true, goal: [2], done: '3 in a row! You win.' },
+    { text: 'If every square fills up and nobody gets 3 in a row, it’s a tie.', play: [0, 4, 8, 2, 6, 3, 5, 7, 1] },
+    { text: 'Playing in a Syncd room? Tap Play X or Play O at the top to join the game. Everyone else watches. Playing alone? You play both sides.' },
+  ],
 });
 </script>
 </body>
