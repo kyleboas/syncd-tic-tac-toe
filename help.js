@@ -238,10 +238,10 @@
         ui.next.focus();
       }
 
-      // The ? button (one of the kit's seat pills) goes right after the game's name; it opens and closes the tutorial.
+      // The ? button goes right after the game's name; it opens and closes the tutorial.
       var brand = document.querySelector('.topbar .brand');
       if (brand) {
-        var q = el('button', 'seat', '?');
+        var q = el('button', 'help-q', '?');
         q.title = 'How to play'; q.setAttribute('aria-label', 'How to play');
         q.onclick = function () { if (card) close(); else open(); };
         brand.insertBefore(q, brand.firstChild ? brand.firstChild.nextSibling : null);
