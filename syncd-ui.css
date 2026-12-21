@@ -790,12 +790,13 @@ html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
   html:not([data-bg="plain"]) body.game .topbar { padding: 4px 6px 4px 12px; border-radius: 14px; }
   html:is(:not([data-bg]), [data-bg="snow"]) body.game .topbar { padding-left: 18px; }
   html:not([data-bg="plain"]) body.game .status { padding: 3px 12px; }
-  /* The board runs edge to edge (past the page's side padding) and is sized from the frame's width only, so it
-     holds still while the room around it changes the frame's height (bars opening, full screen, the browser's
-     toolbar). A room gives a phone game a frame 72px taller than wide; --chrome is sized for the roomier desktop
-     bar, so 40px of it comes back here. A shorter frame cuts off the bottom rather than shrinking the board. */
+  /* The board runs edge to edge (past the page's side padding) and is sized from the frame's width, so it holds
+     still while the room around it changes the frame's height (bars opening, the browser's toolbar). A room gives
+     a phone game a frame 72px taller than wide; a frame taller than that doesn't grow the board. A shorter one
+     (a small phone, full screen above the chat) shrinks it to fit rather than cutting off its bottom rows.
+     --chrome is sized for the roomier desktop bar, so 40px of it comes back here. */
   html body.game .app > :is(.board, .board-svg), html:not([data-bg="plain"]) body.game .app > :is(.board, .board-svg) {
-    width: min(100vw, (100vw + 72px - var(--chrome, 150px) + 40px) * var(--cols, 1) / var(--rows, 1));
+    width: min(100vw, (min(100vw + 72px, 100vh) - var(--chrome, 150px) + 40px) * var(--cols, 1) / var(--rows, 1));
     max-width: none; margin-inline: -8px;
   }
 }
