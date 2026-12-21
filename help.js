@@ -17,6 +17,7 @@
 //     try: true               or let the viewer make a move themselves
 //     goal: [moves] or fn(m)  for try: the move(s) that count; any other is undone with "try again"
 //     done: 'text'            for try: said after a move that counts
+//     show: [moves]           for try: what the room's TV plays instead (default: the first goal)
 //   Vote games (no board): a small picture of the room's vote or the word, shown in the card.
 //     vote: { question, options, counts, right, pick, try, points, say }
 //           counts: the room's votes; right: the index (or list of indexes) that's right; pick: the answer
@@ -166,7 +167,8 @@
         if (!s.try) return s;
         var t = {}; for (var k in s) t[k] = s[k];
         t.try = false;
-        if (board && !s.play && Array.isArray(s.goal) && s.goal.length) t.play = [s.goal[0]];
+        if (board && !s.play) t.play = s.show || (Array.isArray(s.goal) ? s.goal.slice(0, 1) : null);
+        t.text = s.text.replace(/^Now you try\. /, '');
         if (s.vote) { t.vote = {}; for (var v in s.vote) t.vote[v] = s.vote[v]; t.vote.try = false; t.vote.pick = [].concat(s.vote.right)[0]; }
         return t;
       }
@@ -387,6 +389,7 @@
         if (d.syncd === 'init' && (d.events || []).some(real)) played = true;
         if (d.syncd === 'event' && real(d.event)) played = true;
         if (played && tv && card) close();
+        if (d.syncd === 'init') onTv();
       });
       var tvNow = function () { return document.documentElement.classList.contains('on-tv'); };
       var onTv = function () {
@@ -400,7 +403,10 @@
         }, 0);
       };
       if (window.MutationObserver) new MutationObserver(onTv).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      if (!tvNow() && get(key) !== '1') open();
+      // The room's message can beat this file here (a slow load). Then ask for it again: it says whether the game is
+      // under way, and the game itself ignores the repeat.
+      if (tvNow()) window.parent.postMessage({ syncd: 'hello' }, '*');
+      else if (get(key) !== '1') open();
     },
   };
 })();
